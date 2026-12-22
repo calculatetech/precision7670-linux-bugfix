@@ -1,0 +1,2 @@
+# Apply wake policy again if the built-in touchpad driver rebinds.
+ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-VEN_0488:00", DRIVER=="i2c_hid_acpi", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"

@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+[ "${1:-}" != prereqs ] || exit 0
+case "${version:-}" in
+    *-generic) ;;
+    *) exit 0 ;;
+esac
+linux-version compare "$version" ge 7.0.0-48-generic || exit 0
+[ "$(cat /sys/class/dmi/id/product_name)" = "Precision 7670" ] || exit 0
+[ "$(cat /sys/class/dmi/id/bios_version)" = 1.43.0 ] || exit 0
+kernel_config="/boot/config-$version"
+[ -r "$kernel_config" ] && grep -qx CONFIG_ACPI_TABLE_UPGRADE=y "$kernel_config" || exit 0
+
+archive=/etc/initramfs-tools/precision-7670-bios-1.43.0.cpio
+if [ ! -s "$archive" ]; then
+    printf '%s\n' "W: $archive is missing or empty. Skipping the Precision 7670 hibernation override." >&2
+    exit 0
+fi
+
+. /usr/share/initramfs-tools/hook-functions
+prepend_earlyinitramfs "$archive"
